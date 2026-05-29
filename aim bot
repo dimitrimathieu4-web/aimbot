@@ -1,0 +1,41 @@
+def draw_esp_for_player(player, local_player):
+    # 1. Calculer la distance
+    distance = calculate_distance(local_player.pos, player.pos)
+    
+    # 2. Convertir la position 3D du joueur en coordonnées 2D écran
+    screen_pos = world_to_screen(player.pos)
+    
+    if screen_pos is not None:
+        # Vérifier si le joueur est derrière un obstacle
+        is_visible = check_line_of_sight(local_player.pos, player.pos)
+        
+        # 3. Définir la couleur du cadre (Box)
+        color = "White" if is_visible else "Red"
+        
+        # 4. Dessiner le cadre (Rectangle) autour du joueur
+        draw_rectangle(screen_pos, width=50, height=100, border_color=color)
+        
+        # 5. Afficher les informations (Vie et Distance)
+        draw_text(screen_pos.x, screen_pos.y - 20, f"HP: {player.health}")
+        draw_text(screen_pos.x, screen_pos.y + 110, f"Dist: {int(distance)}m")
+
+        # 6. Logique de tir automatique (si dans le cercle FOV)
+        if is_in_fov_circle(screen_pos) and is_visible:
+            trigger_shot(player)
+# Constantes
+FOV_RADIUS = 150 # Taille du cercle en pixels
+SCREEN_CENTER = (1920 / 2, 1080 / 2)
+
+def is_in_fov(enemy_pos):
+    # Calcul de la distance entre l'ennemi et le centre
+    distance = calculate_distance(enemy_pos, SCREEN_CENTER)
+    
+    if distance <= FOV_RADIUS:
+        return True
+    return False
+
+# Boucle principale
+for enemy in all_enemies:
+    if is_in_fov(enemy.screen_position):
+        shoot_at(enemy)
+        break # On s'arrête au premier trouvé ou on cherche le plus proche
